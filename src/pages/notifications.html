@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifikasi - FundFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/output.css">
+    <link rel="stylesheet" href="../css/fundflow.css">
+    <link rel="stylesheet" href="../css/fundflow-theme.css">
+</head>
+<body class="app-body font-sans text-dark-slate pt-20">
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="fx-page-head">
+            <h1 class="ff-title">Notifikasi</h1>
+            <p class="ff-lead">Pengingat harian dan peringatan transaksi dari simulasimu.</p>
+        </div>
+
+        <!-- Notifikasi dimatikan -->
+        <div id="notifOff" class="hidden fx-card p-8 text-center">
+            <div class="fx-empty-ico">
+                <svg class="ico ico-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></svg>
+            </div>
+            <h2 class="text-lg font-bold mb-2">Notifikasi sedang dimatikan</h2>
+            <p class="text-dark-slate/70 text-sm mb-6">Aktifkan kembali untuk menerima pengingat harian dan peringatan transaksi.</p>
+            <button id="enableNotifBtn" type="button" class="fx-btn-primary px-6 py-2.5 rounded-xl text-sm">Aktifkan Notifikasi</button>
+        </div>
+
+        <!-- Daftar notifikasi -->
+        <div id="notifContent" class="hidden">
+
+            <div class="fx-notif-bar">
+                <div class="fx-tabs" role="tablist">
+                    <button id="filterAll" type="button" class="fx-tab on" role="tab">Semua</button>
+                    <button id="filterUnread" type="button" class="fx-tab" role="tab">Belum dibaca</button>
+                </div>
+                <div class="fx-notif-bar-right">
+                    <span id="notifCount" class="fx-notif-count">-</span>
+                    <button id="markAllBtn" type="button" class="fx-link-btn">Tandai semua dibaca</button>
+                </div>
+            </div>
+
+            <ul id="notifList" class="fx-notif-list">
+                <!-- Diisi oleh JS -->
+            </ul>
+
+            <div id="notifEmpty" class="hidden fx-card p-8 text-center">
+                <div class="fx-empty-ico">
+                    <svg class="ico ico-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+                </div>
+                <p id="notifEmptyText" class="text-dark-slate/70 text-sm">Belum ada notifikasi.</p>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Toast memakai Utils -->
+    <script type="module">
+        import { Layout } from '../js/ui/layout.js';
+        import { Notifications } from '../js/logic/notifications.js';
+        Layout.render();
+        Notifications.init();
+    </script>
+</body>
+</html>

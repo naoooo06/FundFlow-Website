@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk - FundFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/output.css">
+    <link rel="stylesheet" href="../css/fundflow.css">
+    <link rel="stylesheet" href="../css/fundflow-theme.css">
+    <style>
+        .ff-or-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin: 1.5rem 0;
+        }
+        .ff-or-divider span.line {
+            flex: 1;
+            height: 1px;
+            background-color: #CDEBE2;
+        }
+        .ff-or-divider span.label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(14, 59, 54, 0.55);
+            text-transform: lowercase;
+        }
+        .ff-google-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 0.82rem 1rem;
+            border-radius: 0.65rem;
+            background-color: #F2FBF7;
+            border: 1.5px solid #9ADAC7;
+            color: #0E3B36;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px -4px rgba(8, 127, 105, 0.18);
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .ff-google-btn:hover {
+            background-color: #E2F6EE;
+            border-color: #20B493;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px -6px rgba(8, 127, 105, 0.25);
+        }
+        .ff-google-btn:active {
+            transform: translateY(0);
+        }
+        .ff-modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            padding-top: 0.75rem;
+        }
+        .ff-modal-actions .ff-btn-cancel {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 0.85rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: #fff;
+            color: #087F69;
+            border: 1.5px solid rgba(8, 127, 105, 0.3);
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+        .ff-modal-actions .ff-btn-cancel:hover {
+            background: #DDF3FC;
+            transform: translateY(-1px);
+        }
+        .ff-modal-actions .ff-btn-submit {
+            flex: 1.6;
+            padding: 0.8rem 1.35rem;
+            border-radius: 0.85rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        @media (max-width: 420px) {
+            .ff-modal-actions {
+                flex-direction: column-reverse;
+            }
+            .ff-modal-actions .ff-btn-cancel,
+            .ff-modal-actions .ff-btn-submit {
+                flex: none;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="fx-auth min-h-screen flex flex-col items-center justify-center px-4 font-sans text-dark-slate">
+
+    <div class="w-full max-w-md fx-card rounded-2xl p-8">
+        
+        <div class="text-center mb-8">
+            <img src="../assets/logo.png" alt="Logo FundFlow" class="w-16 h-16 mx-auto mb-3 object-contain">
+            <h1 class="text-2xl font-bold text-dark-slate">Masuk</h1>
+        </div>
+
+        <form id="loginForm" class="space-y-5">
+            <div>
+                <label for="email" class="block text-sm font-medium text-dark-slate mb-1">Email</label>
+                <input type="email" id="email" required placeholder="Masukkan email kamu"
+                    class="w-full px-4 py-3 border border-border-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue transition bg-light-bg fx-input">
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label for="password" class="block text-sm font-medium text-dark-slate">Kata Sandi</label>
+                    <button type="button" id="forgotPasswordBtn" class="text-xs font-semibold text-brand-deep hover:underline">
+                        Lupa kata sandi?
+                    </button>
+                </div>
+                <input type="password" id="password" required placeholder="Masukkan kata sandi"
+                    class="w-full px-4 py-3 border border-border-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-blue transition bg-light-bg fx-input">
+            </div>
+
+            <button type="submit" 
+                class="w-full text-white font-semibold py-3 rounded-lg transition shadow-md mt-2 fx-btn-primary">
+                Masuk
+            </button>
+        </form>
+
+        <!-- Pemisah dengan jarak lega -->
+        <div class="ff-or-divider" role="separator">
+            <span class="line"></span>
+            <span class="label">atau</span>
+            <span class="line"></span>
+        </div>
+
+        <!-- Tombol Masuk dengan Google dengan latar kontras -->
+        <button type="button" id="googleLoginBtn" class="ff-google-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+            <span>Masuk dengan Google</span>
+        </button>
+
+        <p class="text-center text-sm text-dark-slate/70 mt-6">
+            Belum punya akun? 
+            <a href="register.html" class="text-primary-blue font-semibold hover:underline">Daftar di sini</a>
+        </p>
+
+    </div>
+
+    <!-- MODAL LUPA KATA SANDI (Hanya bisa ditutup lewat tombol Batal) -->
+    <div id="forgotModal" role="dialog" aria-modal="true" aria-labelledby="forgotTitle"
+         class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4">
+        <div class="fx-card fx-edit-card w-full max-w-md p-6 sm:p-8">
+            <h2 id="forgotTitle" class="text-xl font-bold text-dark-slate mb-1">Atur Ulang Kata Sandi</h2>
+            <p class="text-sm text-dark-slate/70 mb-5">Masukkan email yang sudah terdaftar dan buat kata sandi baru untuk akunmu.</p>
+
+            <form id="forgotForm" class="space-y-4">
+                <div>
+                    <label for="resetEmail" class="block text-sm font-medium text-dark-slate mb-1">Email Terdaftar</label>
+                    <input type="email" id="resetEmail" required placeholder="nama@email.com"
+                        class="w-full px-4 py-3 border border-border-gray rounded-lg bg-light-bg fx-input">
+                </div>
+
+                <div>
+                    <label for="resetNewPassword" class="block text-sm font-medium text-dark-slate mb-1">Kata Sandi Baru</label>
+                    <input type="password" id="resetNewPassword" required minlength="6" placeholder="Minimal 6 karakter"
+                        class="w-full px-4 py-3 border border-border-gray rounded-lg bg-light-bg fx-input">
+                </div>
+
+                <div>
+                    <label for="resetConfirmPassword" class="block text-sm font-medium text-dark-slate mb-1">Konfirmasi Kata Sandi Baru</label>
+                    <input type="password" id="resetConfirmPassword" required minlength="6" placeholder="Ulangi kata sandi baru"
+                        class="w-full px-4 py-3 border border-border-gray rounded-lg bg-light-bg fx-input">
+                </div>
+
+                <div class="ff-modal-actions">
+                    <button type="button" id="cancelForgotBtn" class="ff-btn-cancel">Batal</button>
+                    <button type="submit" class="ff-btn-submit fx-btn-primary">
+                        Simpan Kata Sandi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL MASUK DENGAN GOOGLE (Hanya Email Google saja) -->
+    <div id="googleModal" role="dialog" aria-modal="true" aria-labelledby="googleModalTitle"
+         class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4">
+        <div class="fx-card fx-edit-card w-full max-w-md p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 rounded-full bg-light-bg flex items-center justify-center border border-border-gray">
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 id="googleModalTitle" class="text-lg font-bold text-dark-slate">Masuk dengan Google</h2>
+                    <p class="text-xs text-dark-slate/60">Akun Google akan otomatis tertaut di halaman Profile</p>
+                </div>
+            </div>
+
+            <form id="googleLoginForm" class="space-y-4 mt-4">
+                <div>
+                    <label for="googleAccountEmail" class="block text-sm font-medium text-dark-slate mb-1">Email Google</label>
+                    <input type="email" id="googleAccountEmail" required placeholder="nama@gmail.com"
+                        class="w-full px-4 py-3 border border-border-gray rounded-lg bg-light-bg fx-input">
+                </div>
+
+                <div class="ff-modal-actions">
+                    <button type="button" id="cancelGoogleBtn" class="ff-btn-cancel">Batal</button>
+                    <button type="submit" class="ff-btn-submit fx-btn-primary">
+                        Lanjutkan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <p class="ff-footer-mini">&copy; 2026 FundFlow. Solusi untuk mengelola keuangan.</p>
+
+    <script type="module" src="../js/logic/auth.js"></script>
+</body>
+</html>

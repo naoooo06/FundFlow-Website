@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insight Keuangan - FundFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/output.css">
+    <link rel="stylesheet" href="../css/fundflow.css">
+    <link rel="stylesheet" href="../css/fundflow-theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        /* Empty State: bubble putih proporsional di tengah, jarak lega & deskripsi 2 baris */
+        #insightEmptyState {
+            max-width: 44rem;
+            width: 100%;
+            min-height: auto !important;
+            margin: 1.5rem auto 0 auto;
+            padding: 2.5rem 2.25rem !important;
+            text-align: center;
+        }
+        #insightEmptyState .ff-insight-scene {
+            margin: 0 auto 1.2rem auto !important;
+        }
+        #insightEmptyState .ff-empty-title {
+            margin: 0 auto 0.75rem auto !important;
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.35;
+            color: #0E3B36;
+        }
+        #insightEmptyState .ff-empty-desc {
+            max-width: 39rem;
+            width: 100%;
+            margin: 0 auto 1.65rem auto !important;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            color: rgba(14, 59, 54, 0.72);
+        }
+        #insightEmptyState .ff-empty-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            padding: 0.82rem 1.85rem;
+            border-radius: 0.9rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        @media (max-width: 640px) {
+            #insightEmptyState {
+                margin-top: 1rem;
+                padding: 2rem 1.25rem !important;
+            }
+            #insightEmptyState .ff-empty-desc {
+                max-width: 100%;
+                font-size: 0.875rem;
+            }
+        }
+
+        /* 4 kartu analisis: lebih ringkas (teks, ikon, dan jarak diperkecil) */
+        section[aria-label="Kartu analisis keuangan"] > article {
+            padding: 1.1rem 1.25rem !important;
+        }
+        section[aria-label="Kartu analisis keuangan"] > article h2 {
+            font-size: 1rem;
+        }
+        section[aria-label="Kartu analisis keuangan"] .ff-insight-badge-wrap {
+            width: 64px;
+            height: 64px;
+            margin: 0.55rem auto 0.65rem auto;
+        }
+        section[aria-label="Kartu analisis keuangan"] > article p {
+            font-size: 0.8rem !important;
+            line-height: 1.5 !important;
+        }
+    </style>
+</head>
+
+<body class="app-body font-sans text-dark-slate pt-20">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- HEADER HALAMAN -->
+        <div class="fx-page-head">
+            <h1 class="ff-title text-2xl font-bold">Insight Keuangan</h1>
+            <p class="ff-lead text-sm">Analisis kebiasaan pengeluaran dan perkembangan kondisi keuanganmu.</p>
+        </div>
+
+        <!-- GAGAL MEMUAT (muncul hanya bila insights.js bermasalah) -->
+        <div id="insightLoadError" class="hidden fx-card p-6" role="alert">
+            <h2 class="text-lg font-bold text-dark-slate mb-1">Halaman Insight belum bisa dimuat</h2>
+            <p class="text-sm text-dark-slate/70">Pastikan file <b>js/logic/insights.js</b> ada (ejaan dengan huruf "s" di akhir), lalu muat ulang dengan Ctrl + F5.</p>
+            <p class="text-xs text-dark-slate/50 mt-2">Detail: <span id="insightLoadErrorMsg"></span></p>
+        </div>
+
+        <!-- EMPTY STATE (Jika simulasi belum dimulai) -->
+        <div id="insightEmptyState" class="hidden fx-card">
+            <div class="ff-insight-scene" role="img" aria-label="Animasi grafik analisis keuangan">
+                <svg class="ff-scene-svg" viewBox="0 0 180 112" fill="none" aria-hidden="true">
+                    <!-- Bayangan bawah -->
+                    <ellipse cx="90" cy="101" rx="56" ry="6.5" fill="#DDF3FC"/>
+
+                    <!-- Kartu kanvas chart -->
+                    <g class="ff-ec-card">
+                        <rect x="34" y="16" width="112" height="76" rx="14" fill="#F5FBF9" stroke="#087F69" stroke-width="2.4"/>
+                        <!-- Header titik indikator kartu -->
+                        <circle cx="46" cy="26" r="2.4" fill="#8ED5F7"/>
+                        <circle cx="53.5" cy="26" r="2.4" fill="#20B493"/>
+                        <circle cx="61" cy="26" r="2.4" fill="#087F69"/>
+                        <line x1="42" y1="34" x2="138" y2="34" stroke="#CDEBE2" stroke-width="1.5"/>
+
+                        <!-- Garis kisi horizontal halus -->
+                        <line x1="44" y1="50" x2="136" y2="50" stroke="#DDF3FC" stroke-width="1.3" stroke-dasharray="3 3"/>
+                        <line x1="44" y1="65" x2="136" y2="65" stroke="#DDF3FC" stroke-width="1.3" stroke-dasharray="3 3"/>
+                        <line x1="44" y1="80" x2="136" y2="80" stroke="#BDEFD9" stroke-width="1.6"/>
+
+                        <!-- 4 Batang grafik bertingkat sesuai palet tema -->
+                        <rect class="ff-ec-bar b1" x="50" y="62" width="14" height="18" rx="4" fill="#8ED5F7"/>
+                        <rect class="ff-ec-bar b2" x="72" y="53" width="14" height="27" rx="4" fill="#5CCFB4"/>
+                        <rect class="ff-ec-bar b3" x="94" y="46" width="14" height="34" rx="4" fill="#20B493"/>
+                        <rect class="ff-ec-bar b4" x="116" y="39" width="14" height="41" rx="4" fill="#087F69"/>
+
+                        <!-- Garis tren naik di atas batang grafik -->
+                        <path class="ff-ec-trend" d="M57 57 L79 48 L101 41 L123 33" stroke="#087F69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+                        <!-- Titik simpul data -->
+                        <circle class="ff-ec-node n1" cx="57" cy="57" r="3.4" fill="#FFFFFF" stroke="#20B493" stroke-width="2"/>
+                        <circle class="ff-ec-node n2" cx="79" cy="48" r="3.4" fill="#FFFFFF" stroke="#20B493" stroke-width="2"/>
+                        <circle class="ff-ec-node n3" cx="101" cy="41" r="3.4" fill="#FFFFFF" stroke="#20B493" stroke-width="2"/>
+                        <circle class="ff-ec-node n4" cx="123" cy="33" r="4" fill="#20B493" stroke="#FFFFFF" stroke-width="2"/>
+                    </g>
+
+                    <!-- Kilau analisis kanan atas -->
+                    <path class="ff-ec-spark s1" d="M153 16l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#20B493"/>
+                    <!-- Kilau kecil kiri bawah -->
+                    <path class="ff-ec-spark s2" d="M25 66l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#8ED5F7"/>
+                </svg>
+            </div>
+            <h2 class="ff-empty-title">Belum Ada Data Simulasi</h2>
+            <p class="ff-empty-desc">
+                Mulai simulasi keuanganmu terlebih dahulu agar FundFlow dapat menganalisis<br class="hidden sm:inline">
+                kebiasaan pengeluaran dan kondisi tabunganmu.
+            </p>
+            <a href="simulation.html" class="ff-empty-cta text-white fx-btn-primary">
+                Mulai Simulasi
+            </a>
+        </div>
+
+        <!-- FILLED STATE -->
+        <div id="insightFilledState" class="hidden space-y-6">
+
+            <!-- 4 KARTU ANALISIS DENGAN IKON ANIMASI GEOMETRIS BERSIH & HARMONIS -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-6" aria-label="Kartu analisis keuangan">
+
+                <!-- 1. KEBIASAAN PENGELUARAN (Nuansa Merah Peringatan Arus Keluar) -->
+                <article class="fx-card fx-accent-red p-6 flex flex-col justify-between text-center">
+                    <h2 class="text-lg font-bold text-dark-slate text-left">Kebiasaan Pengeluaran</h2>
+
+                    <div class="ff-insight-badge-wrap" role="img" aria-label="Ikon animasi diagram kebiasaan pengeluaran">
+                        <svg class="ff-badge-svg" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+                            <circle cx="44" cy="44" r="38" fill="#FFF3F2" stroke="#FECACA" stroke-width="2"/>
+                            <!-- Garis dasar -->
+                            <line x1="25" y1="60" x2="63" y2="60" stroke="#FCA5A5" stroke-width="2.4" stroke-linecap="round"/>
+                            <!-- 3 Batang simetris gradasi merah peringatan -->
+                            <rect class="ff-ic-bar b1" x="28" y="42" width="8" height="16" rx="4" fill="#FCA5A5"/>
+                            <rect class="ff-ic-bar b2" x="40" y="34" width="8" height="24" rx="4" fill="#F87171"/>
+                            <rect class="ff-ic-bar b3" x="52" y="26" width="8" height="32" rx="4" fill="#E95252"/>
+                            <!-- Denyut titik puncak di atas batang tertinggi -->
+                            <circle class="ff-ic-peak-ring" cx="56" cy="20" r="4.5" stroke="#E95252" stroke-width="1.6"/>
+                            <circle cx="56" cy="20" r="2.4" fill="#B42323"/>
+                        </svg>
+                    </div>
+
+                    <p id="insightHabitText" class="text-sm text-dark-slate/80 leading-relaxed max-w-md mx-auto">
+                        Memuat analisis kebiasaan pengeluaran...
+                    </p>
+                </article>
+
+                <!-- 2. POTENSI PENGHEMATAN (Nuansa Mint & Emerald) -->
+                <article class="fx-card fx-accent-mint p-6 flex flex-col justify-between text-center">
+                    <h2 class="text-lg font-bold text-dark-slate text-left">Potensi Penghematan</h2>
+
+                    <div class="ff-insight-badge-wrap" role="img" aria-label="Ikon animasi dompet penghematan">
+                        <svg class="ff-badge-svg" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+                            <circle cx="44" cy="44" r="38" fill="#EAF8F3" stroke="#BDEFD9" stroke-width="2"/>
+                            <!-- Koin masuk dari atas -->
+                            <g class="ff-ic-coin">
+                                <circle cx="44" cy="22" r="7.5" fill="#F2B84B" stroke="#FFFFFF" stroke-width="1.8"/>
+                                <text x="44" y="24.8" text-anchor="middle" font-size="7" font-weight="700" fill="#7C4D00" font-family="Montserrat,sans-serif">Rp</text>
+                            </g>
+                            <!-- Tanda + kecil saat koin tersimpan -->
+                            <g class="ff-ic-plus">
+                                <line x1="63" y1="24" x2="63" y2="30" stroke="#087F69" stroke-width="2.2" stroke-linecap="round"/>
+                                <line x1="60" y1="27" x2="66" y2="27" stroke="#087F69" stroke-width="2.2" stroke-linecap="round"/>
+                            </g>
+                            <!-- Badan dompet minimalis simetris -->
+                            <g class="ff-ic-wallet">
+                                <rect x="25" y="36" width="38" height="26" rx="7" fill="#20B493" stroke="#087F69" stroke-width="2.2"/>
+                                <path d="M25 43h38" stroke="#087F69" stroke-width="1.8" opacity="0.35"/>
+                                <rect x="49" y="45" width="15" height="9" rx="4.5" fill="#F5FBF9" stroke="#087F69" stroke-width="2"/>
+                                <circle cx="54" cy="49.5" r="2" fill="#087F69"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <p id="insightSavingText" class="text-sm text-dark-slate/80 leading-relaxed max-w-md mx-auto">
+                        Memuat analisis potensi penghematan...
+                    </p>
+                </article>
+
+                <!-- 3. FAKTOR RISIKO (Full Harmonis Coral Red - Tanpa Hijau Kontras) -->
+                <article class="fx-card fx-accent-red p-6 flex flex-col justify-between text-center">
+                    <h2 class="text-lg font-bold text-dark-slate text-left">Faktor Risiko</h2>
+
+                    <div class="ff-insight-badge-wrap" role="img" aria-label="Ikon animasi perisai pemantauan risiko">
+                        <svg class="ff-badge-svg" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+                            <circle cx="44" cy="44" r="38" fill="#FFF3F2" stroke="#FECACA" stroke-width="2"/>
+                            <!-- Gelombang radar halus -->
+                            <circle class="ff-ic-radar" cx="44" cy="44" r="23" stroke="#E95252" stroke-width="1.8"/>
+                            <!-- Perisai simetris presisi senada merah -->
+                            <g class="ff-ic-shield">
+                                <path d="M44 23l16 6v13.5c0 11-6.8 19.8-16 23.5-9.2-3.7-16-12.5-16-23.5V29l16-6z" fill="#FFFFFF" stroke="#E95252" stroke-width="2.4" stroke-linejoin="round"/>
+                                <path d="M38 44.5l4.2 4.2 8.3-9" stroke="#E95252" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <p id="insightRiskText" class="text-sm text-dark-slate/80 leading-relaxed max-w-md mx-auto">
+                        Memuat analisis faktor risiko...
+                    </p>
+                </article>
+
+                <!-- 4. PENYESUAIAN TUJUAN (Full Harmonis Amber/Emas - Tanpa Hijau Kontras) -->
+                <article class="fx-card fx-accent-amber p-6 flex flex-col justify-between text-center">
+                    <h2 class="text-lg font-bold text-dark-slate text-left">Penyesuaian Tujuan</h2>
+
+                    <div class="ff-insight-badge-wrap" role="img" aria-label="Ikon animasi cincin pencapaian tujuan">
+                        <svg class="ff-badge-svg" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+                            <circle cx="44" cy="44" r="38" fill="#FFF8E6" stroke="#FDE68A" stroke-width="2"/>
+                            <!-- Jalur cincin dasar -->
+                            <circle cx="44" cy="44" r="20" fill="#FFFFFF" stroke="#FDE68A" stroke-width="4.5"/>
+                            <!-- Lengkungan progres terisi -->
+                            <circle class="ff-ic-goal-ring" cx="44" cy="44" r="20" stroke="#F2B84B" stroke-width="4.5" stroke-linecap="round" transform="rotate(-90 44 44)"/>
+                            <!-- Lingkaran pusat & centang senada Amber -->
+                            <g class="ff-ic-goal-center">
+                                <circle cx="44" cy="44" r="11.5" fill="#D98E1F"/>
+                                <path d="M39.2 44.3l3.3 3.3 6.6-7" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </g>
+                            <!-- Satu kilau bintang kecil -->
+                            <path class="ff-ic-goal-spark" d="M65 22l1.6 3.8 3.8 1.6-3.8 1.6-1.6 3.8-1.6-3.8-3.8-1.6 3.8-1.6z" fill="#F2B84B"/>
+                        </svg>
+                    </div>
+
+                    <p id="insightGoalText" class="text-sm text-dark-slate/80 leading-relaxed max-w-md mx-auto">
+                        Memuat analisis pencapaian tujuan...
+                    </p>
+                </article>
+
+            </section>
+
+            <!-- TREN SALDO HARIAN -->
+            <section class="fx-card p-6" aria-label="Tren saldo harian">
+                <h2 class="text-lg font-bold text-dark-slate mb-1">Tren Saldo Harian</h2>
+                <p id="insightTrendSub" class="text-sm text-dark-slate/60 mb-4"></p>
+                <div class="h-64">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </section>
+
+            <!-- RINCIAN PROPORSI PENGELUARAN (BEBAN WAJIB VS KEINGINAN PRIBADI VS PENGELUARAN MENDADAK) -->
+            <section class="fx-card p-6">
+                <p class="fx-split-label">Total Pengeluaran Tercatat</p>
+                <p id="insightTotalSpend" class="fx-split-total">Rp 0</p>
+
+                <div class="fx-split-bar" aria-hidden="true">
+                    <span id="barBeban" class="beban" style="width: 0%"></span>
+                    <span id="barWant" class="want" style="width: 0%"></span>
+                    <span id="barEvent" class="event" style="width: 0%"></span>
+                </div>
+
+                <div class="fx-split-legend">
+                    <span><i class="beban"></i>Beban Wajib: <b id="legendBeban">Rp 0 (0%)</b></span>
+                    <span><i class="want"></i>Keinginan Pribadi: <b id="legendWant">Rp 0 (0%)</b></span>
+                    <span><i class="event"></i>Pengeluaran Mendadak: <b id="legendEvent">Rp 0 (0%)</b></span>
+                </div>
+
+                <p id="insightSplitNote" class="fx-split-note">
+                    Proporsi pengeluaranmu terlihat seimbang.
+                </p>
+            </section>
+
+            <!-- DAFTAR RINCIAN PENGELUARAN PER KATEGORI -->
+            <section class="fx-card p-6">
+                <h2 class="text-lg font-bold text-dark-slate mb-4">Rincian Pengeluaran Terbesar</h2>
+                <ul id="insightSpendList" class="fx-spend-list">
+                    <!-- Diisi oleh insights.js -->
+                </ul>
+            </section>
+
+        </div>
+
+    </main>
+
+    <script type="module">
+        import { Layout } from '../js/ui/layout.js';
+
+        Layout.render();
+
+        // Dimuat terpisah agar navbar tetap tampil dan masalahnya terlihat jelas bila file ini tidak ditemukan
+        try {
+            const { Insights } = await import('../js/logic/insights.js');
+            Insights.init();
+        } catch (e) {
+            console.error('Insight gagal dimuat:', e);
+            const box = document.getElementById('insightLoadError');
+            const msg = document.getElementById('insightLoadErrorMsg');
+            if (box) box.classList.remove('hidden');
+            if (msg) msg.textContent = String((e && e.message) || e);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FundFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/output.css">
+    <link rel="stylesheet" href="../css/fundflow.css">
+    <link rel="stylesheet" href="../css/fundflow-theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        /* ===== Rincian pemasukan & pengeluaran ===== */
+        .ff-ledger-card { padding:0 !important; overflow:hidden; }
+        .ff-ledger-hero { padding:1.5rem 1.5rem 1.25rem; color:#fff; position:relative; overflow:hidden; }
+        .ff-ledger-card.in .ff-ledger-hero { background:linear-gradient(135deg,#20B493 0%,#087F69 100%); }
+        .ff-ledger-card.out .ff-ledger-hero { background:linear-gradient(135deg,#F59383 0%,#E05555 100%); }
+        .ff-ledger-hero::after { content:''; position:absolute; right:-2.5rem; top:-2.5rem; width:9rem; height:9rem; border-radius:50%; background:rgba(255,255,255,.12); }
+        .ff-ledger-hero-top { display:flex; align-items:center; gap:.85rem; position:relative; z-index:1; }
+        .ff-ledger-hero-ico { width:2.75rem; height:2.75rem; border-radius:.9rem; display:grid; place-items:center; flex:none; background:rgba(255,255,255,.22); }
+        .ff-ledger-hero-ico .ico { width:1.4rem; height:1.4rem; }
+        .ff-ledger-hero h3 { margin:0; font-size:1.1rem; font-weight:700; color:#fff; }
+        .ff-ledger-hero p { margin:.15rem 0 0; font-size:.8rem; color:rgba(255,255,255,.85); }
+        .ff-ledger-hero .ff-ledger-hero-total { margin:1rem 0 0; font-size:1.9rem; font-weight:700; line-height:1.1; color:#fff; position:relative; z-index:1; }
+        .ff-ledger-chips { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.9rem; position:relative; z-index:1; }
+        .ff-ledger-chips:empty { display:none; }
+        .ff-ledger-chip { font-size:.72rem; font-weight:500; padding:.3rem .7rem; border-radius:999px; background:rgba(255,255,255,.2); color:#fff; }
+        .ff-ledger-chip b { font-weight:700; margin-left:.2rem; }
+
+        .ff-ledger-body { padding:1.1rem 1.25rem 1.25rem; }
+        .ff-ledger-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.6rem; }
+        .ff-ledger-list.expanded { max-height:28rem; overflow-y:auto; padding-right:.3rem; }
+        .ff-ledger-row { display:flex; align-items:flex-start; gap:.8rem; padding:.8rem .9rem; border-radius:1rem; border:1px solid transparent; }
+        .ff-ledger-row.in { background:rgba(189,239,217,.35); border-color:rgba(32,180,147,.2); }
+        .ff-ledger-row.out { background:rgba(255,226,221,.45); border-color:rgba(233,82,82,.18); }
+        .ff-ledger-ico { width:2.2rem; height:2.2rem; border-radius:.75rem; display:grid; place-items:center; flex:none; }
+        .ff-ledger-ico .ico { width:1.1rem; height:1.1rem; }
+        .ff-ledger-row.in .ff-ledger-ico { background:#20B493; color:#fff; }
+        .ff-ledger-row.out .ff-ledger-ico { background:#E95252; color:#fff; }
+        .ff-ledger-main { display:flex; flex-direction:column; gap:.15rem; min-width:0; flex:1; }
+        .ff-ledger-line { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; }
+        .ff-ledger-title { font-weight:700; font-size:.92rem; }
+        .ff-ledger-row.in .ff-ledger-title { color:#087F69; }
+        .ff-ledger-row.out .ff-ledger-title { color:#C23B3B; }
+        .ff-ledger-cat { font-size:.66rem; font-weight:700; padding:.12rem .55rem; border-radius:999px; background:#fff; }
+        .ff-ledger-row.in .ff-ledger-cat { color:#087F69; }
+        .ff-ledger-row.out .ff-ledger-cat { color:#C23B3B; }
+        .ff-ledger-note { font-size:.78rem; line-height:1.45; }
+        .ff-ledger-row.in .ff-ledger-note { color:#3F7F72; }
+        .ff-ledger-row.out .ff-ledger-note { color:#9A5B58; }
+        .ff-ledger-when { font-size:.72rem; font-weight:500; }
+        .ff-ledger-row.in .ff-ledger-when { color:#5FA095; }
+        .ff-ledger-row.out .ff-ledger-when { color:#BD8A86; }
+        .ff-ledger-amt { font-weight:700; font-size:.92rem; white-space:nowrap; padding-top:.1rem; }
+        .ff-ledger-amt.in { color:#087F69; }
+        .ff-ledger-amt.out { color:#E05555; }
+        .ff-ledger-empty { list-style:none; text-align:center; font-size:.85rem; padding:1.25rem .5rem; color:#5E8F86; }
+
+        .ff-ledger-more { margin-top:.8rem; }
+        .ff-ledger-more:empty { display:none; }
+        .ff-ledger-more-btn { width:100%; padding:.7rem 1rem; border-radius:.9rem; font-size:.85rem; font-weight:700; cursor:pointer; background:transparent; transition:background-color .15s ease; }
+        .ff-ledger-more-btn.in { border:1.5px solid #20B493; color:#087F69; }
+        .ff-ledger-more-btn.in:hover { background:rgba(189,239,217,.4); }
+        .ff-ledger-more-btn.out { border:1.5px solid #E95252; color:#C23B3B; }
+        .ff-ledger-more-btn.out:hover { background:rgba(255,226,221,.6); }
+
+        @media (max-width:520px) {
+            .ff-ledger-row { flex-wrap:wrap; }
+            .ff-ledger-amt { margin-left:3rem; }
+            .ff-ledger-hero .ff-ledger-hero-total { font-size:1.6rem; }
+        }
+
+        /* ===== Tombol simulasi waktu: kecil, berjarak, ikon sejajar teks ===== */
+        .ff-sim-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.75rem; }
+        #nextDayBtn, #startNewSimBtn {
+            display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+            width:auto !important; padding:.5rem 1rem !important;
+            font-size:.8rem; font-weight:700; line-height:1.2;
+            border-radius:.7rem !important; white-space:nowrap; transform:none;
+        }
+        #nextDayBtn .ico, #startNewSimBtn .ico { width:.95rem; height:.95rem; flex:none; vertical-align:0; }
+        /* "Mulai Simulasi Baru" hanya muncul saat simulasi selesai; "Majukan Hari" tetap tampil (nonaktif) di samping */
+        #startNewSimBtn.hidden { display:none !important; }
+        #nextDayBtn:disabled { opacity:.55; cursor:not-allowed; }
+        @media (max-width:767px) {
+            .ff-sim-actions { justify-content:stretch; }
+            #nextDayBtn, #startNewSimBtn { flex:1 1 100%; }
+        }
+    </style>
+</head>
+
+<body class="app-body font-sans text-dark-slate pt-20">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+
+        <!-- EMPTY STATE -->
+        <div id="emptyState" class="hidden ff-dash-empty">
+
+            <section class="hero">
+                <div>
+                    <h1>Yuk, Atur Keuanganmu Bareng Fany di FundFlow!</h1>
+                    <p>Lewat simulasi keuangan ini, kamu bisa mengatur uang, mencatat pengeluaran, dan merencanakan target keuangan dengan lebih seru dan mudah.</p>
+                    <a href="simulation.html" class="ff-btn ff-btn-white">Mulai Simulasi <svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+                    <small>Prosesnya hanya butuh sekitar 2 menit.</small>
+                </div>
+                <div class="hero-art">
+                    <div>
+                        <!-- === SISI KIRI FANY (Kombinasi Koin + Uang Kertas + Koin) === -->
+                        <!-- 1. Koin Emas Kiri Atas -->
+                        <span class="fx-float fx-coin" style="top:5%;left:5%;width:2.4rem;--d:4.6s;--dl:0s">
+                            <svg viewBox="0 0 40 40" aria-hidden="true">
+                                <circle cx="20" cy="20" r="18" fill="#F2B84B" stroke="#FFE29A" stroke-width="3"/>
+                                <circle cx="20" cy="20" r="12" fill="none" stroke="#D98E1F" stroke-width="2"/>
+                                <text x="20" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A00" font-family="Montserrat,sans-serif">Rp</text>
+                            </svg>
+                        </span>
+
+                        <!-- 2. Uang Kertas Kartun Kiri Tengah -->
+                        <span class="fx-float fx-bill front" style="top:36%;left:-2%;width:3.8rem;--r:-12deg;--d:5.6s;--dl:.5s">
+                            <svg viewBox="0 0 64 40" aria-hidden="true">
+                                <rect x="2" y="5" width="58" height="33" rx="7" fill="#087F69"/>
+                                <rect x="1.5" y="1.5" width="59" height="34" rx="7" fill="#5CCFB4" stroke="#FFFFFF" stroke-width="2.5"/>
+                                <rect x="7" y="6.5" width="48" height="24" rx="4" fill="#BDEFD9"/>
+                                <rect x="24" y="6.5" width="14" height="24" fill="#20B493" opacity="0.35"/>
+                                <circle cx="31" cy="18.5" r="8.5" fill="#087F69" stroke="#FFFFFF" stroke-width="1.5"/>
+                                <text x="31" y="22.5" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="Montserrat,sans-serif">Rp</text>
+                            </svg>
+                        </span>
+
+                        <!-- 3. Koin Emas Kiri Bawah -->
+                        <span class="fx-float fx-coin front" style="bottom:13%;left:4%;width:2.35rem;--d:4.9s;--dl:1.2s">
+                            <svg viewBox="0 0 40 40" aria-hidden="true">
+                                <circle cx="20" cy="20" r="18" fill="#F2B84B" stroke="#FFE29A" stroke-width="3"/>
+                                <circle cx="20" cy="20" r="12" fill="none" stroke="#D98E1F" stroke-width="2"/>
+                                <text x="20" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A00" font-family="Montserrat,sans-serif">Rp</text>
+                            </svg>
+                        </span>
+
+                        <!-- === SISI KANAN FANY (Kombinasi Uang Kertas + Koin + Uang Kertas & Koin) === -->
+                        <!-- 1. Uang Kertas Kartun Kanan Atas -->
+                        <span class="fx-float fx-bill front" style="top:7%;right:0%;width:4.1rem;--r:10deg;--d:5.4s;--dl:.3s">
+                            <svg viewBox="0 0 64 40" aria-hidden="true">
+                                <rect x="2" y="5" width="58" height="33" rx="7" fill="#087F69"/>
+                                <rect x="1.5" y="1.5" width="59" height="34" rx="7" fill="#5CCFB4" stroke="#FFFFFF" stroke-width="2.5"/>
+                                <rect x="7" y="6.5" width="48" height="24" rx="4" fill="#BDEFD9"/>
+                                <rect x="24" y="6.5" width="14" height="24" fill="#20B493" opacity="0.35"/>
+                                <circle cx="31" cy="18.5" r="8.5" fill="#087F69" stroke="#FFFFFF" stroke-width="1.5"/>
+                                <text x="31" y="22.5" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="Montserrat,sans-serif">Rp</text>
+                            </svg>
+                        </span>
+
+                        <!-- 2. Koin Emas Kanan Tengah -->
+                        <span class="fx-float fx-coin front" style="top:42%;right:2%;width:2.35rem;--d:4.4s;--dl:.8s">
+                            <svg viewBox="0 0 40 40" aria-hidden="true">
+                                <circle cx="20" cy="20" r="18" fill="#F2B84B" stroke="#FFE29A" stroke-width="3"/>
+                                <circle cx="20" cy="20" r="12" fill="none" stroke="#D98E1F" stroke-width="2"/>
+                                <text x="20" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A00" font-family="Montserrat,sans-serif">Rp</text>
+                            </svg>
+                        </span>
+
+                        <!-- 3. Uang Kertas Kartun Kanan Bawah -->
+                        <span class="fx-float fx-bill" style="bottom:11%;right:1%;width:3.7rem;--r:-8deg;--d:6s;--dl:.2s">
+                            <svg viewBox="0 0 64 40" aria-hidden="true">
+                                <rect x="2" y="5" width="58" height="33" rx="7" fill="#087F69"/>
+                                <rect x="1.5" y="1.5" width="59" height="34" rx="7" fill="#5CCFB4" stroke="#FFFFFF" stroke-width="2.5"/>
+                                <rect x="7" y="6.5" width="48" height="24" rx="4" fill="#BDEFD9"/>
+                                <rect x="24" y="6.5" width="14" height="24" fill="#20B493" opacity="0.35"/>
+                                <circle cx="31" cy="18.5" r="8.5" fill="#087F69" stroke="#FFFFFF" stroke-width="1.5"/>
+                                <text x="31" y="22.5" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="Montserrat,sans-serif">Rp</text>
+                            </svg>
+                        </span>
+
+                        <!-- 4. Koin Emas Kecil Kanan Bawah -->
+                        <span class="fx-float fx-coin front" style="bottom:27%;right:16%;width:1.85rem;--d:5.1s;--dl:1.4s">
+                            <svg viewBox="0 0 40 40" aria-hidden="true">
+                                <circle cx="20" cy="20" r="18" fill="#F2B84B" stroke="#FFE29A" stroke-width="3"/>
+                                <circle cx="20" cy="20" r="12" fill="none" stroke="#D98E1F" stroke-width="2"/>
+                                <text x="20" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A00" font-family="Montserrat,sans-serif">Rp</text>
+                            </svg>
+                        </span>
+
+                        <!-- === UANG & KOIN JATUH SEIMBANG (Uang Kertas di Kiri, Koin di Kanan) === -->
+                        <span class="fx-float fx-fall fx-bill" style="left:20%;width:2.6rem;--d:10s;--dl:1.5s;--r:14deg">
+                            <svg viewBox="0 0 64 40" aria-hidden="true">
+                                <rect x="1.5" y="1.5" width="59" height="34" rx="7" fill="#5CCFB4" stroke="#FFFFFF" stroke-width="2.5"/>
+                                <rect x="7" y="6.5" width="48" height="24" rx="4" fill="#BDEFD9"/>
+                                <circle cx="31" cy="18.5" r="8" fill="#087F69"/>
+                                <text x="31" y="22.5" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="Montserrat,sans-serif">Rp</text>
+                            </svg>
+                        </span>
+
+                        <span class="fx-float fx-fall fx-coin" style="left:70%;width:1.55rem;--d:8.5s;--dl:0s">
+                            <svg viewBox="0 0 40 40" aria-hidden="true">
+                                <circle cx="20" cy="20" r="18" fill="#F2B84B" stroke="#FFE29A" stroke-width="3"/>
+                                <circle cx="20" cy="20" r="12" fill="none" stroke="#D98E1F" stroke-width="2"/>
+                                <text x="20" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A00" font-family="Montserrat,sans-serif">Rp</text>
+                            </svg>
+                        </span>
+
+                        <!-- === CAHAYA BLING-BLING SEIMBANG KIRI & KANAN === -->
+                        <span class="fx-float fx-spark front" style="top:18%;left:20%;width:1.2rem;--d:2.2s;--dl:.2s">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#FFFDF5"/></svg>
+                        </span>
+                        <span class="fx-float fx-spark front" style="bottom:26%;left:18%;width:1.15rem;--d:2.7s;--dl:.9s">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#FFE29A"/></svg>
+                        </span>
+                        <span class="fx-float fx-spark front" style="top:3%;right:28%;width:1.35rem;--d:2.4s;--dl:0s">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#FFFFFF"/></svg>
+                        </span>
+                        <span class="fx-float fx-spark front" style="top:58%;right:14%;width:1.1rem;--d:2.6s;--dl:1.3s">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#FFE29A"/></svg>
+                        </span>
+                        <span class="fx-float fx-spark front" style="bottom:16%;left:32%;width:1.25rem;--d:3s;--dl:.5s">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#DDF3FC"/></svg>
+                        </span>
+
+                        <img src="../assets/main_hero_web.png" alt="Fany, maskot FundFlow yang membantu mengelola keuangan">
+
+                        <!-- Lencana Nama Maskot -->
+                        <span class="fx-mascot-tag">
+                            <span class="fx-mascot-dot" aria-hidden="true"></span>
+                            Fany · Siap menemani!
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ff-section">
+                <h2 class="ff-section-title">Cara memulai</h2>
+                <div class="ff-grid-3">
+                    <div class="ff-card step-card"><div class="step-ico "><svg class="ico ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div><div><h3>Atur saldo awal</h3><p>Pilih periode simulasi, lalu masukkan jumlah uang yang kamu miliki.</p></div></div>
+                    <div class="ff-card step-card"><div class="step-ico green"><svg class="ico ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg></div><div><h3>Catat Pengeluaran Rutin</h3><p>Masukkan pengeluaran rutin seperti makan, transportasi, dan kebutuhan lainnya.</p></div></div>
+                    <div class="ff-card step-card"><div class="step-ico amber"><svg class="ico ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div><h3>Tentukan Target</h3><p>Pilih tujuan yang ingin kamu capai, seperti dana darurat, UKT, atau liburan lengkap dengan tenggat waktunya.</p></div></div>
+                </div>
+            </section>
+
+            <section class="ff-section">
+                <h2 class="ff-section-title">Fitur Yang Bisa Kamu Gunakan Setelah Simulasi Dimulai</h2>
+                <div class="ff-grid-3">
+                    <div class="preview-card"><span class="ff-pill lock"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Terkunci</span><div class="step-ico "><svg class="ico ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div><h3>Ringkasan Keuangan</h3><p>Lihat saldo, pemasukan, pengeluaran, dan grafik keuanganmu dalam satu halaman.</p></div>
+                    <div class="preview-card"><span class="ff-pill lock"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Terkunci</span><div class="step-ico green"><svg class="ico ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><h3>Target dan Pencapaian</h3><p>Pantau perkembangan target keuanganmu dan lihat pencapaian yang berhasil kamu raih.</p></div>
+                    <div class="preview-card"><span class="ff-pill lock"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Terkunci</span><div class="step-ico amber"><svg class="ico ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></div><h3>Insight Keuangan</h3><p>Melihat kebiasaan pengeluaran dan perkembangan saldo untuk mengetahui kondisi keuanganmu.</p></div>
+                </div>
+            </section>
+
+            <section class="ff-card">
+                <h2 class="ff-section-title">Tips untuk kamu yang baru mulai</h2>
+                <ul class="tips">
+                    <li><div class="step-ico amber" style="width:2.4rem;height:2.4rem"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg></div><div><b>Sisihkan uang di awal</b><span>Sisihkan uang untuk target tabungan terlebih dahulu sebelum digunakan untuk kebutuhan lainnya.</span></div></li>
+                    <li><div class="step-ico amber" style="width:2.4rem;height:2.4rem"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div><div><b>Siapkan dana darurat</b><span>Simpan sebagian uang sebagai cadangan untuk kebutuhan mendadak.</span></div></li>
+                    <li><div class="step-ico amber" style="width:2.4rem;height:2.4rem"><svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></div><div><b>Catat setiap hari</b><span>Catat pengeluaran setiap hari, sekecil apa pun jumlahnya, agar kamu tahu ke mana uangmu digunakan.</span></div></li>
+                </ul>
+            </section>
+
+        </div>
+
+
+        <!-- FILLED STATE -->
+        <div id="filledState" class="hidden">
+
+            <!-- HEADER DASHBOARD -->
+            <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+                <div>
+                    <h1 class="text-2xl font-bold text-dark-slate">
+                        Halo, <span id="userName">User</span>!
+                    </h1>
+
+                    <p class="text-dark-slate/70">
+                        Berikut ringkasan kondisi keuanganmu saat ini.
+                    </p>
+                </div>
+
+                <button
+                    id="resetSimulationBtn"
+                    class="bg-danger-red hover:bg-red-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition shadow-sm whitespace-nowrap">
+                    Reset Simulasi
+                </button>
+
+            </div>
+
+
+            <!-- WARNING BANNER -->
+            <div id="warningBanner"
+                 class="hidden bg-danger-red/10 border border-danger-red text-danger-red p-4 rounded-xl mb-6 items-start gap-3">
+
+                <svg class="ico ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+
+                <div>
+                    <p class="font-bold">Saldomu Mulai Menipis</p>
+
+                    <p class="text-sm">
+                        Saldomu tinggal kurang dari 30% dari anggaran periode ini. Yuk, mulai berhemat.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- RINGKASAN KEUANGAN: saldo utama (lebar penuh) + tiga kartu kecil -->
+            <section class="fx-summary" aria-label="Ringkasan keuangan">
+
+                <div class="fx-hero-card fx-summary-hero rounded-2xl">
+                    <p class="text-sm font-medium text-white/85 mb-1">
+                        Saldo Saat Ini
+                    </p>
+
+                    <p id="totalSaldo" class="fx-summary-balance font-bold text-white">
+                        Rp 0
+                    </p>
+                </div>
+
+                <div class="fx-summary-grid">
+
+                    <div class="fx-card fx-mini-card">
+                        <p class="text-sm font-medium text-dark-slate/60 mb-1">
+                            Total Pemasukan
+                        </p>
+
+                        <p id="totalPemasukan" class="fx-mini-value font-bold text-brand-deep">
+                            Rp 0
+                        </p>
+                    </div>
+
+                    <div class="fx-card fx-mini-card">
+                        <p class="text-sm font-medium text-dark-slate/60 mb-1">
+                            Total Pengeluaran
+                        </p>
+
+                        <p id="totalPengeluaran" class="fx-mini-value font-bold text-danger-red">
+                            Rp 0
+                        </p>
+                    </div>
+
+                    <div class="fx-card fx-mini-card">
+                        <p class="text-sm font-medium text-dark-slate/60 mb-1">
+                            Dialokasikan ke Target
+                        </p>
+
+                        <p id="totalAlokasi" class="fx-mini-value font-bold text-brand-deep">
+                            Rp 0
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- SIMULASI WAKTU -->
+            <div class="fx-card p-6 mb-6">
+
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+
+                    <div class="flex items-center gap-4">
+
+                        <div class="bg-brand/15 p-3 rounded-full">
+                            <span class="text-primary-blue"><svg class="ico ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="text-sm text-dark-slate/60">
+                                    Bulan ke-<span id="currentMonth">1</span> |
+                                    Hari ke-<span id="currentDay">1</span> dari
+                                    <span id="maxDays">30</span>
+                                </p>
+                                <span id="simCompletedBadge" class="hidden ff-pill">Selesai</span>
+                            </div>
+
+                            <p id="currentDate" class="text-sm font-semibold text-brand-deep mt-0.5"></p>
+
+                            <p id="simTimeTitle" class="text-lg font-bold text-dark-slate">
+                                Majukan Waktu Simulasi
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="ff-sim-actions w-full md:w-auto">
+                        <button
+                            id="nextDayBtn"
+                            class="w-full md:w-auto text-white font-semibold px-8 py-3 rounded-lg transition shadow-md transform hover:scale-[1.02] active:scale-[0.98] fx-btn-primary">
+                            Majukan Hari <svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        </button>
+
+                        <button
+                            id="startNewSimBtn"
+                            type="button"
+                            class="hidden w-full md:w-auto text-white font-semibold px-8 py-3 rounded-lg transition shadow-md transform hover:scale-[1.02] active:scale-[0.98] fx-btn-finish inline-flex items-center justify-center gap-2">
+                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                            Mulai Simulasi Baru
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- KEINGINAN PRIBADI -->
+            <div class="fx-card p-6 mb-6">
+
+                <div class="flex items-center gap-3 mb-4">
+
+                    <span class="text-primary-blue"><svg class="ico ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span>
+
+                    <div>
+                        <h3 class="font-bold text-lg text-dark-slate">
+                            Keinginan Pribadi
+                        </h3>
+
+                        <p class="text-sm text-dark-slate/60">
+                            Catat pengeluaran untuk kesenanganmu.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2 mb-4">
+
+                    <input
+                        type="text"
+                        id="namaWant"
+                        placeholder="Nama (misal: Nonton)"
+                        class="flex-1 px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-light-bg fx-input">
+
+                    <input
+                        type="text"
+                        id="jumlahWant"
+                        placeholder="Jumlah (Rp)"
+                        class="sm:w-1/3 px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-light-bg fx-input">
+
+                    <button
+                        id="addWantBtn"
+                        type="button"
+                        class="text-white px-6 py-2.5 rounded-lg font-bold transition fx-btn-primary">
+                        Tambah
+                    </button>
+
+                </div>
+
+                <ul id="listWants" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    <!-- Diisi oleh JavaScript -->
+                </ul>
+
+            </div>
+
+
+            <!-- GRAFIK DAN STATUS KEUANGAN -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+
+                <!-- GRAFIK PENGELUARAN -->
+                <div class="fx-card p-6">
+
+                    <h3 class="font-bold text-lg mb-4">
+                        Grafik Pengeluaran
+                    </h3>
+
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- STATUS KEUANGAN -->
+                <div class="fx-card p-6 flex flex-col justify-center items-center">
+
+                    <h3 class="font-bold text-lg mb-4">
+                        Status Keuangan
+                    </h3>
+
+                    <div class="relative w-40 h-40">
+
+                        <canvas id="goalChart"></canvas>
+
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+
+                            <span id="goalPercentage" class="text-2xl font-bold text-primary-blue">
+                                0%
+                            </span>
+
+                            <span class="text-xs text-dark-slate/60">
+                                Tercapai
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <p id="goalName" class="mt-4 font-semibold text-dark-slate">
+                        Target: -
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- RINCIAN PEMASUKAN (periode + random event) -->
+            <section class="fx-card ff-ledger-card in mb-6" aria-label="Rincian pemasukan">
+                <div class="ff-ledger-hero">
+                    <div class="ff-ledger-hero-top">
+                        <span class="ff-ledger-hero-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>
+                        <div>
+                            <h3>Rincian Pemasukan</h3>
+                            <p>Saldo awal, pemasukan tiap periode, dan hadiah random event.</p>
+                        </div>
+                    </div>
+                    <p id="ledgerIncomeTotal" class="ff-ledger-hero-total">Rp 0</p>
+                    <div id="ledgerIncomeChips" class="ff-ledger-chips"></div>
+                </div>
+                <div class="ff-ledger-body">
+                    <ul id="ledgerIncomeBody" class="ff-ledger-list"></ul>
+                    <div id="ledgerIncomeMore" class="ff-ledger-more"></div>
+                </div>
+            </section>
+
+            <!-- RINCIAN PENGELUARAN (beban wajib + keinginan + random event) -->
+            <section class="fx-card ff-ledger-card out" aria-label="Rincian pengeluaran">
+                <div class="ff-ledger-hero">
+                    <div class="ff-ledger-hero-top">
+                        <span class="ff-ledger-hero-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span>
+                        <div>
+                            <h3>Rincian Pengeluaran</h3>
+                            <p>Beban wajib, keinginan pribadi, dan biaya random event.</p>
+                        </div>
+                    </div>
+                    <p id="ledgerExpenseTotal" class="ff-ledger-hero-total">Rp 0</p>
+                    <div id="ledgerExpenseChips" class="ff-ledger-chips"></div>
+                </div>
+                <div class="ff-ledger-body">
+                    <ul id="ledgerExpenseBody" class="ff-ledger-list"></ul>
+                    <div id="ledgerExpenseMore" class="ff-ledger-more"></div>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- MODAL EVENT -->
+    <div id="eventModal"
+         class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4">
+
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 text-center animate-fade-in">
+
+            <!-- IKON EVENT -->
+            <div id="eventIconContainer"
+                 class="w-20 h-20 bg-danger-red/10 rounded-full flex items-center justify-center mx-auto mb-4">
+
+                <span id="eventIcon" class="text-danger-red"><svg class="ico ico-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+
+            </div>
+
+
+            <!-- INFORMASI EVENT -->
+            <h2 id="eventTitle" class="text-2xl font-bold text-dark-slate mb-2">
+                Event
+            </h2>
+
+            <p id="eventDescription" class="text-dark-slate/70 mb-6 text-sm">
+                Deskripsi
+            </p>
+
+
+            <!-- BIAYA EVENT -->
+            <div class="flex justify-between items-center bg-light-bg p-4 rounded-lg mb-6 border border-border-gray">
+
+                <span id="eventCostLabel" class="text-sm font-medium text-dark-slate/60">
+                    Total Pengeluaran
+                </span>
+
+                <span id="eventCost" class="text-lg font-bold text-danger-red">
+                    Rp 0
+                </span>
+
+            </div>
+
+
+            <!-- TOMBOL AKSI -->
+            <div class="flex flex-col gap-3">
+
+                <!-- TOMBOL DANA DARURAT -->
+                <button
+                    id="useEmergencyFundBtn"
+                    class="hidden w-full text-white font-bold py-3 rounded-lg transition shadow-md flex items-center justify-center gap-2 fx-btn-primary">
+                    <svg class="ico " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Gunakan Dana Darurat
+                </button>
+
+                <div class="flex gap-3">
+
+                    <button
+                        id="ignoreEventBtn"
+                        class="flex-1 bg-white border border-border-gray hover:bg-gray-50 text-dark-slate font-semibold py-3 rounded-lg transition">
+                        Abaikan
+                    </button>
+
+                    <button
+                        id="payEventBtn"
+                        class="flex-1 bg-danger-red hover:bg-red-600 text-white font-semibold py-3 rounded-lg transition shadow-md">
+                        Bayar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script type="module">
+        import { Layout } from '../js/ui/layout.js';
+        import { Dashboard } from '../js/logic/dashboard.js';
+        import { ExpenseChart } from '../js/ui/expense-chart.js';
+
+        ExpenseChart.register(); // grafik pengeluaran: sertakan keinginan pribadi + persentase
+        Layout.render();
+        Dashboard.init();
+    </script>
+
+</body>
+</html>

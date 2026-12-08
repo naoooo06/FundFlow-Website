@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lengkapi Profil - FundFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/output.css">
+    <link rel="stylesheet" href="../css/fundflow.css">
+    <link rel="stylesheet" href="../css/fundflow-theme.css">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center font-sans py-10 fx-auth">
+
+    <div class="fx-card fx-card-solid shadow-xl p-8 w-full max-w-md mx-4">
+        
+        <!-- Judul -->
+        <h1 class="text-3xl font-bold text-center text-dark-slate mb-2">Lengkapi Profil</h1>
+        <p class="text-center text-dark-slate/60 text-sm mb-8">Data ini diperlukan untuk pengalaman simulasi yang lebih baik.</p>
+
+        <!-- Form -->
+        <form id="completeProfileForm" class="space-y-4">
+            <div>
+                <label for="institusi" class="block text-sm font-medium text-dark-slate mb-1">Nama Institusi</label>
+                <input type="text" id="institusi" required 
+                    class="w-full px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-light-bg fx-input"
+                    placeholder="Contoh: Universitas Indonesia">
+            </div>
+            <div>
+                <label for="tingkat" class="block text-sm font-medium text-dark-slate mb-1">Tingkat</label>
+                <select id="tingkat" required class="w-full px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-light-bg fx-input">
+                    <option value="" disabled selected>Pilih Tingkat</option>
+                    <option value="D3">D3</option>
+                    <option value="S1">S1</option>
+                    <option value="S2">S2</option>
+                    <option value="S3">S3</option>
+                </select>
+            </div>
+            <div>
+                <label for="tahunLulus" class="block text-sm font-medium text-dark-slate mb-1">Tahun Lulus (Estimasi)</label>
+                <input type="number" id="tahunLulus" required min="2020" max="2035"
+                    class="w-full px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-light-bg fx-input"
+                    placeholder="Contoh: 2026">
+            </div>
+            <div>
+                <label for="telepon" class="block text-sm font-medium text-dark-slate mb-1">Nomor Telepon</label>
+                <input type="tel" id="telepon" required 
+                    class="w-full px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-light-bg fx-input"
+                    placeholder="Contoh: 08123456789">
+            </div>
+
+            <button type="submit" 
+                class="w-full text-white font-semibold py-3 rounded-lg transition duration-300 shadow-md transform hover:scale-[1.02] active:scale-[0.98] mt-6 fx-btn-primary">
+                Selesai
+            </button>
+        </form>
+
+    </div>
+
+    <p class="ff-footer-mini">&copy; <span id="yr"></span> FundFlow. Solusi untuk mengelola keuangan.</p>
+    <script>document.getElementById("yr").textContent=new Date().getFullYear()</script>
+
+    <script type="module">
+        import { Utils } from '../js/ui/utils.js';
+        import { Storage } from '../js/data/storage.js';
+
+        const form = document.getElementById('completeProfileForm');
+        const user = Storage.getCurrentUser();
+
+        // Jika tidak ada user yang login, tendang ke login
+        if (!user) {
+            window.location.href = 'login.html';
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const institusi = document.getElementById('institusi').value.trim();
+            const tingkat = document.getElementById('tingkat').value;
+            const tahunLulus = document.getElementById('tahunLulus').value;
+            const telepon = document.getElementById('telepon').value.trim();
+
+            if (!institusi || !tingkat || !tahunLulus || !telepon) {
+                Utils.showToast('Semua kolom wajib diisi!', 'error');
+                return;
+            }
+
+            // Simpan data tambahan ke objek user
+            user.institusi = institusi;
+            user.tingkat = tingkat;
+            user.tahunLulus = tahunLulus;
+            user.telepon = telepon;
+            user.isProfileComplete = true; // Tandai bahwa profil sudah lengkap
+
+            // Update sesi login
+            Storage.setCurrentUser(user);
+
+            // Perbarui juga daftar pengguna
+            Storage.updateUser(user);
+
+            Utils.showToast('Profil berhasil dilengkapi!', 'success');
+            
+            // Arahkan ke Dashboard
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goals - FundFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/output.css">
+    <link rel="stylesheet" href="../css/fundflow.css">
+    <link rel="stylesheet" href="../css/fundflow-theme.css">
+    <style>
+        /* Samakan ukuran & proporsi bubble Goals dengan bubble Insight */
+        .ff-goals-shell {
+            max-width: 44rem;
+            width: 100%;
+            margin: 1.5rem auto 0 auto;
+        }
+        .ff-goals-shell > .fx-card {
+            padding: 2.5rem 2.25rem !important;
+        }
+        #goalsEmpty {
+            padding: 0.5rem 0 !important;
+            text-align: center;
+        }
+        #goalsEmpty .ff-goals-scene {
+            margin: 0 auto 1.2rem auto !important;
+        }
+        #goalsEmpty .ff-empty-title {
+            margin: 0 auto 0.75rem auto !important;
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.35;
+            color: #0E3B36;
+        }
+        #goalsEmpty .ff-empty-desc {
+            max-width: 39rem;
+            width: 100%;
+            margin: 0 auto 1.65rem auto !important;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            color: rgba(14, 59, 54, 0.72);
+        }
+        #goalsEmpty .ff-empty-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            padding: 0.82rem 1.85rem;
+            border-radius: 0.9rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* ===== Modal Tambah Target & Nabung: ukuran ringkas (mengikuti kartu Goals) =====
+           Class max-w-lg / max-w-md / max-h-[90vh] tidak ada di output.css,
+           jadi modal melebar penuh. Ukuran ditentukan eksplisit di sini. */
+        #addGoalModal, #contributionModal {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        #addGoalModal > div, #contributionModal > div {
+            width: 100%;
+            max-width: 27rem;
+            max-height: calc(100vh - 2rem);
+            overflow-y: auto;
+            padding: 1.5rem !important;
+            border-radius: 1.5rem;
+        }
+        #addGoalModal h2, #contributionModal h2 { font-size: 1.1rem; }
+        #addGoalModal p, #contributionModal p { line-height: 1.5; }
+        #addGoalModal .chip { padding: 0.35rem 0.7rem; font-size: 0.75rem; gap: 0.35rem; }
+        #addGoalModal .chip .ico { width: 1rem; height: 1rem; }
+        #addGoalModal .fx-input, #contributionModal .fx-input {
+            padding: 0.55rem 0.85rem !important;
+            font-size: 0.875rem;
+            border-radius: 0.75rem !important;
+        }
+        #addGoalModal label, #contributionModal label { font-size: 0.78rem; }
+        #addGoalModal .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+        #addGoalModal #cancelAddGoalBtn, #addGoalModal #saveNewGoalBtn,
+        #contributionModal #cancelContributionBtn, #contributionModal #confirmContributionBtn {
+            padding: 0.7rem 1rem;
+            font-size: 0.875rem;
+            border-radius: 0.85rem;
+        }
+
+        /* Tombol Batal: gaya outline (hanya garis & teks berwarna) */
+        #cancelAddGoalBtn, #cancelContributionBtn {
+            background: transparent !important;
+            border: 1.5px solid #20B493 !important;
+            color: #087F69 !important;
+            transition: background-color .15s ease, border-color .15s ease;
+        }
+        #cancelAddGoalBtn:hover, #cancelContributionBtn:hover {
+            background: rgba(189, 239, 217, 0.35) !important;
+            border-color: #087F69 !important;
+        }
+
+        /* Tombol "Tambah Target Baru": gaya outline (aksi sekunder).
+           Tombol "Nabung" di tiap kartu tetap solid sebagai aksi utama. */
+        #openAddGoalModalBtn {
+            background: transparent !important;
+            background-image: none !important;
+            border: 1.5px solid #20B493 !important;
+            color: #087F69 !important;
+            box-shadow: none !important;
+            transition: background-color .15s ease, border-color .15s ease;
+        }
+        #openAddGoalModalBtn:hover {
+            background: rgba(189, 239, 217, 0.35) !important;
+            border-color: #087F69 !important;
+        }
+        @media (max-width: 420px) {
+            #addGoalModal .grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .ff-goals-shell {
+                margin-top: 1rem;
+            }
+            .ff-goals-shell > .fx-card {
+                padding: 2rem 1.25rem !important;
+            }
+            #goalsEmpty .ff-empty-desc {
+                max-width: 100%;
+                font-size: 0.875rem;
+            }
+        }
+    </style>
+</head>
+<body class="app-body font-sans text-dark-slate pt-20">
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <!-- HEADER HALAMAN (Sama persis seperti Insight Keuangan) -->
+        <div class="fx-page-head">
+            <h1 class="ff-title text-2xl font-bold">Goals Keuangan</h1>
+            <p class="ff-lead text-sm">Tetapkan target tabungan, pantau progres alokasi dana, dan raih lencana pencapaianmu.</p>
+        </div>
+
+        <!-- Kontainer Bubble Putih (Ukuran 44rem sama persis seperti Insight) -->
+        <div class="ff-goals-shell space-y-6">
+            
+            <!-- Card Utama: Perencanaan & Alokasi -->
+            <div class="fx-card">
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-dark-slate">Perencanaan &amp; Alokasi Tujuan</h2>
+                </div>
+
+                <!-- Empty State (Sebelum simulasi dimulai) -->
+                <div id="goalsEmpty" class="hidden">
+                    <div class="ff-goals-scene" role="img" aria-label="Animasi progres tabungan target keuangan">
+                        <svg class="ff-goals-svg" viewBox="0 0 180 112" fill="none" aria-hidden="true">
+                            <!-- Bayangan bawah -->
+                            <ellipse cx="90" cy="100" rx="40" ry="6" fill="#BDEFD9"/>
+
+                            <!-- Lingkaran Cincin Progres -->
+                            <g class="ff-gr-ring-wrap">
+                                <!-- Latar belakang putih lembut -->
+                                <circle cx="90" cy="58" r="32" fill="#F5FBF9"/>
+                                <!-- Jalur cincin dasar (Ice Blue) -->
+                                <circle cx="90" cy="58" r="28" stroke="#DDF3FC" stroke-width="6.5"/>
+                                <!-- Lengkungan progres terisi penuh (Emerald) -->
+                                <circle class="ff-gr-progress" cx="90" cy="58" r="28" stroke="#20B493" stroke-width="6.5" stroke-linecap="round" transform="rotate(-90 90 58)"/>
+                            </g>
+
+                            <!-- Koin Tabungan Masuk dari Atas -->
+                            <g class="ff-gr-coin">
+                                <circle cx="90" cy="18" r="10.5" fill="#F2B84B" stroke="#FFE29A" stroke-width="2"/>
+                                <text x="90" y="21.5" text-anchor="middle" font-size="9" font-weight="700" fill="#8A5A00" font-family="Montserrat,sans-serif">Rp</text>
+                            </g>
+
+                            <!-- Lencana Centang Tercapai di Tengah Cincin -->
+                            <g class="ff-gr-check-badge">
+                                <circle cx="90" cy="58" r="15" fill="#087F69"/>
+                                <path class="ff-gr-check-path" d="M83.5 58.5l4.3 4.3 8.8-9.2" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </g>
+
+                            <!-- Kilau Bintang Pencapaian -->
+                            <path class="ff-gr-spark s1" d="M133 26l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#20B493"/>
+                            <path class="ff-gr-spark s2" d="M47 34l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z" fill="#8ED5F7"/>
+                            <path class="ff-gr-spark s3" d="M134 74l1.5 3.6 3.6 1.5-3.6 1.5-1.5 3.6-1.5-3.6-3.6-1.5 3.6-1.5z" fill="#F2B84B"/>
+                        </svg>
+                    </div>
+                    <h2 class="ff-empty-title">Belum Ada Target</h2>
+                    <p class="ff-empty-desc">Kamu belum menentukan target keuangan.</p>
+                    <a href="simulation.html" class="ff-empty-cta text-white fx-btn-primary">
+                        Mulai Simulasi
+                    </a>
+                </div>
+
+                <!-- List Target (Saat simulasi berjalan) -->
+                <div id="goalsFilled" class="hidden space-y-4">
+                    <!-- Diisi oleh JS -->
+                </div>
+            </div>
+
+            <!-- Tombol Pemicu di Luar Bubble & di Bawah Target yang Aktif -->
+            <div id="addGoalTriggerWrap" class="hidden">
+                <button
+                    type="button"
+                    id="openAddGoalModalBtn"
+                    class="w-full fx-btn-primary text-white font-semibold py-3.5 px-6 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
+                    <span class="text-lg leading-none">+</span>
+                    <span>Tambah Target Baru</span>
+                </button>
+            </div>
+
+            <!-- Card Lencana & Status -->
+            <div id="achievementCard" class="fx-card hidden">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-dark-slate">Lencana &amp; Status</h2>
+                    <span id="achievementCount" class="bg-brand-deep text-white text-xs font-bold px-3 py-1.5 rounded-full">0 / 5</span>
+                </div>
+                <p class="text-sm text-dark-slate/60 mb-6">Lihat penanda keberhasilan dan indikator kondisi keuangan dari aktivitasmu.</p>
+
+                <ul id="listAchievements" class="space-y-3">
+                    <!-- Diisi oleh JS -->
+                </ul>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Bubble Modal Tambah Target Baru (Hanya tertutup lewat tombol Simpan / Batal, bukan area kosong) -->
+    <div id="addGoalModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="addGoalModalTitle">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 sm:p-8 animate-fade-in max-h-[90vh] overflow-y-auto">
+            <h2 id="addGoalModalTitle" class="text-xl font-bold text-dark-slate mb-1">Tambah Target Baru</h2>
+            <p class="text-dark-slate/70 text-sm mb-5">Tentukan target keuanganmu. Kamu bisa menambahkan lebih dari satu.</p>
+
+            <!-- Rekomendasi Target -->
+            <div class="mb-5">
+                <p class="text-sm font-medium text-dark-slate/60 mb-2">Rekomendasi Target:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="window.fillGoalTarget('Bayar UKT')" class="chip">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg> Bayar UKT
+                    </button>
+                    <button type="button" onclick="window.fillGoalTarget('Dana Darurat')" class="chip">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Dana Darurat
+                    </button>
+                    <button type="button" onclick="window.fillGoalTarget('Beli Laptop')" class="chip">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/></svg> Beli Laptop
+                    </button>
+                    <button type="button" onclick="window.fillGoalTarget('Liburan')" class="chip">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg> Liburan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Input Target (Sama seperti Step 3 Simulasi) -->
+            <div class="bg-light-bg p-4 rounded-xl border border-border-gray space-y-3">
+                <div>
+                    <label for="newGoalName" class="block text-sm font-medium mb-1">Nama Target</label>
+                    <input type="text" id="newGoalName" placeholder="Contoh: Beli Laptop" class="w-full px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-white fx-input">
+                </div>
+                <div>
+                    <label for="newGoalNominal" class="block text-sm font-medium mb-1">Target Nominal (Rp)</label>
+                    <input type="text" id="newGoalNominal" placeholder="5.000.000" class="w-full px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-white fx-input">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="newGoalStart" class="block text-sm font-medium mb-1">Tanggal Mulai</label>
+                        <input type="date" id="newGoalStart" class="w-full px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-white fx-input">
+                    </div>
+                    <div>
+                        <label for="newGoalEnd" class="block text-sm font-medium mb-1">Tanggal Akhir</label>
+                        <input type="date" id="newGoalEnd" class="w-full px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-white fx-input">
+                    </div>
+                </div>
+                <p id="goalRentangInfo" class="text-xs text-dark-slate/60"></p>
+            </div>
+
+            <!-- Tombol Aksi Modal -->
+            <div class="flex gap-3 mt-6">
+                <button type="button" id="cancelAddGoalBtn" class="flex-1 bg-white border border-border-gray hover:bg-gray-50 text-dark-slate font-semibold py-3 rounded-lg transition">Batal</button>
+                <button type="button" id="saveNewGoalBtn" class="flex-1 text-white font-semibold py-3 rounded-lg transition shadow-md fx-btn-primary">Simpan Target</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Sesuaikan Kontribusi (Nabung) -->
+    <div id="contributionModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-fade-in">
+            <h2 class="text-xl font-bold mb-2">Nabung untuk Target</h2>
+            <p class="text-dark-slate/70 text-sm mb-6">Tambahkan dana ke target <span id="modalTargetName" class="font-bold text-primary-blue">-</span>.</p>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Jumlah Kontribusi (Rp)</label>
+                    <input type="text" id="contributionAmount" placeholder="100.000" class="w-full px-4 py-2.5 border border-border-gray rounded-lg focus:ring-2 focus:ring-primary-blue outline-none bg-light-bg fx-input">
+                    <p class="text-xs text-dark-slate/60 mt-1">Saldo bebas: <span id="modalSaldoBebas" class="font-semibold">Rp 0</span></p>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="button" id="cancelContributionBtn" class="flex-1 bg-white border border-border-gray hover:bg-gray-50 text-dark-slate font-semibold py-3 rounded-lg transition">Batal</button>
+                    <button type="button" id="confirmContributionBtn" class="flex-1 text-white font-semibold py-3 rounded-lg transition shadow-md fx-btn-primary">Tambahkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { Layout } from '../js/ui/layout.js';
+        import { Goals } from '../js/logic/goals.js';
+        import { Utils } from '../js/ui/utils.js';
+        Layout.render();
+        Goals.init();
+        
+        Utils.formatRupiahInput(document.getElementById('contributionAmount'));
+        Utils.formatRupiahInput(document.getElementById('newGoalNominal'));
+    </script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - FundFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/output.css">
+    <link rel="stylesheet" href="../css/fundflow.css">
+    <link rel="stylesheet" href="../css/fundflow-theme.css">
+</head>
+<body class="app-body font-sans text-dark-slate pt-20">
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="fx-page-head text-center">
+            <h1 class="ff-title">Profil Kamu</h1>
+            <p class="ff-lead">Kelola informasi akun dan pengaturan aplikasi kamu</p>
+        </div>
+
+        <div class="ff-stack">
+
+<!-- Informasi Profil (tampilan baca; edit lewat popup) -->
+            <section id="profileSummary" class="fx-card fx-pad">
+                <h2 class="fx-card-label">Informasi Profil</h2>
+                <div class="fx-profile-grid">
+                    <div class="fx-fields">
+                        <div class="fx-field"><label>Nama:</label><div class="fx-readonly" data-sum="name">-</div></div>
+                        <div class="fx-field"><label>Email:</label><div class="fx-readonly" data-sum="email">-</div></div>
+                        <div class="fx-field"><label>Nomor Telepon:</label><div class="fx-readonly" data-sum="telepon">-</div></div>
+                    </div>
+                    <div class="fx-avatar-col">
+                        <div class="fx-avatar-box fx-avatar-static">
+                            <span class="fx-avatar-empty" data-sum-avatar-empty><svg class="ico ico-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                            <img class="hidden" alt="Gambar profil" data-sum-avatar>
+                        </div>
+                        <p class="fx-avatar-label">Gambar Profil</p>
+                    </div>
+                </div>
+                <button type="button" class="fx-btn-primary fx-btn-wide fx-btn-icon" data-edit-target="editProfileModal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Edit</button>
+            </section>
+
+            <!-- Informasi Akademik (tampilan baca; edit lewat popup) -->
+            <section id="academicSummary" class="fx-card fx-pad">
+                <h2 class="fx-card-label">Informasi Akademik</h2>
+                <p class="fx-card-sub">Data ini membantu menyesuaikan pengalaman simulasimu.</p>
+                <div class="fx-fields fx-fields-2">
+                    <div class="fx-field"><label>Nama Institusi:</label><div class="fx-readonly" data-sum="institusi">-</div></div>
+                    <div class="fx-field"><label>Tingkat:</label><div class="fx-readonly" data-sum="tingkat">-</div></div>
+                    <div class="fx-field"><label>Tahun Lulus:</label><div class="fx-readonly" data-sum="tahunLulus">-</div></div>
+                </div>
+                <button type="button" class="fx-btn-primary fx-btn-wide fx-btn-icon" data-edit-target="editAcademicModal"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Edit</button>
+            </section>
+
+                        <!-- Pengaturan Akun -->
+            <section class="fx-card fx-pad">
+                <h2 class="fx-card-label">Pengaturan Akun</h2>
+
+                <div class="fx-setting">
+                    <div>
+                        <p class="fx-setting-title" id="lblNotif">Notifikasi</p>
+                        <p class="fx-setting-sub">Pengingat harian &amp; Peringatan Transaksi</p>
+                    </div>
+                    <button type="button" id="toggleNotif" class="fx-switch" role="switch" aria-checked="false" aria-labelledby="lblNotif"><span></span></button>
+                </div>
+
+                <div class="fx-setting">
+                    <div>
+                        <p class="fx-setting-title" id="lblBackup">Cadangan data</p>
+                        <p class="fx-setting-sub">Cadangkan riwayat simulasi otomatis</p>
+                        <p id="backupStatus" class="fx-setting-note hidden"></p>
+                    </div>
+                    <button type="button" id="toggleBackup" class="fx-switch" role="switch" aria-checked="false" aria-labelledby="lblBackup"><span></span></button>
+                </div>
+
+                <button type="button" id="rowLinked" class="fx-setting fx-setting-btn">
+                    <div>
+                        <p class="fx-setting-title">Akun Tertaut</p>
+                        <p class="fx-setting-sub" id="linkedSub">Google</p>
+                    </div>
+                    <span id="linkedPill" class="fx-status-pill off">Belum tertaut</span>
+                </button>
+
+                <button type="button" id="rowCurrency" class="fx-setting fx-setting-btn">
+                    <div>
+                        <p class="fx-setting-title">Mata Uang</p>
+                        <p class="fx-setting-sub">Mata uang utama aplikasi</p>
+                    </div>
+                    <span class="fx-pill-blue">IDR (Rp)</span>
+                </button>
+
+                <button type="button" id="rowSecurity" class="fx-setting fx-setting-btn">
+                    <div>
+                        <p class="fx-setting-title">Keamanan &amp; Privasi</p>
+                        <p class="fx-setting-sub">Ubah kata sandi &amp; kelola data privasi</p>
+                    </div>
+                    <svg class="ico fx-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </section>
+
+            <!-- Keluar -->
+            <section class="fx-card fx-pad fx-logout">
+                <div>
+                    <p class="fx-setting-title">Keluar dari akun</p>
+                    <p class="fx-setting-sub">Data simulasimu tetap tersimpan di perangkat ini.</p>
+                </div>
+                <button type="button" id="logoutBtn" class="ff-btn ff-btn-danger">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                    Keluar
+                </button>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Modal Edit Informasi Profil -->
+    <div id="editProfileModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+        <form id="profileForm" class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-fade-in fx-edit-card fx-wide" novalidate>
+            <h2 id="editProfileTitle" class="text-xl font-bold mb-1">Edit Informasi Profil</h2>
+            <p class="text-dark-slate/70 text-sm mb-6">Ubah datamu, lalu simpan perubahannya.</p>
+            <div class="fx-profile-grid">
+                    <div class="fx-fields">
+                        <div class="fx-field">
+                            <label for="inputName">Nama:</label>
+                            <input type="text" id="inputName" class="fx-input" autocomplete="name">
+                        </div>
+                        <div class="fx-field">
+                            <label for="inputEmail">Email:</label>
+                            <input type="email" id="inputEmail" class="fx-input" readonly aria-describedby="emailHint">
+                            <p id="emailHint" class="fx-hint">Email dipakai untuk masuk dan tidak bisa diubah.</p>
+                        </div>
+                        <div class="fx-field">
+                            <label for="inputTelepon">Nomor Telepon:</label>
+                            <input type="tel" id="inputTelepon" class="fx-input" autocomplete="tel" placeholder="+62 812-0000-0000">
+                        </div>
+                    </div>
+
+                    <div class="fx-avatar-col">
+                        <button type="button" id="avatarBtn" class="fx-avatar-box" aria-label="Ubah gambar profil">
+                            <span id="avatarEmpty" class="fx-avatar-empty">
+                                <svg class="ico ico-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
+                            <img id="avatarImg" class="hidden" alt="Gambar profil">
+                            <span class="fx-avatar-hover">Ubah foto</span>
+                        </button>
+                        <p class="fx-avatar-label">Gambar Profil</p>
+                        <input type="file" id="avatarInput" accept="image/*" class="hidden">
+                    </div>
+                </div>
+            <div class="fx-edit-actions">
+                <button type="button" class="fx-btn-ghost" data-cancel>Batal</button>
+                <button type="submit" class="fx-btn-primary fx-btn-wide">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal Edit Informasi Akademik -->
+    <div id="editAcademicModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="editAcademicTitle">
+        <form id="academicForm" class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-fade-in fx-edit-card" novalidate>
+            <h2 id="editAcademicTitle" class="text-xl font-bold mb-1">Edit Informasi Akademik</h2>
+            <p class="text-dark-slate/70 text-sm mb-6">Data ini membantu menyesuaikan pengalaman simulasimu.</p>
+            <div class="fx-fields fx-fields-2">
+                    <div class="fx-field">
+                        <label for="inputInstitusi">Nama Institusi:</label>
+                        <input type="text" id="inputInstitusi" class="fx-input">
+                    </div>
+                    <div class="fx-field">
+                        <label for="inputTingkat">Tingkat:</label>
+                        <select id="inputTingkat" class="fx-input">
+                            <option value="D3">D3</option>
+                            <option value="S1">S1</option>
+                            <option value="S2">S2</option>
+                            <option value="S3">S3</option>
+                        </select>
+                    </div>
+                    <div class="fx-field">
+                        <label for="inputTahunLulus">Tahun Lulus:</label>
+                        <input type="number" id="inputTahunLulus" class="fx-input">
+                    </div>
+                </div>
+            <div class="fx-edit-actions">
+                <button type="button" class="fx-btn-ghost" data-cancel>Batal</button>
+                <button type="submit" class="fx-btn-primary fx-btn-wide">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal Akun Tertaut -->
+    <div id="linkedModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="linkedTitle">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-fade-in">
+            <h2 id="linkedTitle" class="text-xl font-bold mb-1">Akun Tertaut</h2>
+            <p class="text-dark-slate/70 text-sm mb-6">Hubungkan akun Google untuk memudahkan identifikasi akunmu.</p>
+
+            <div class="fx-linked-row">
+                <div class="fx-linked-logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+                </div>
+                <div class="fx-linked-info">
+                    <p class="fx-setting-title">Google</p>
+                    <p id="linkedModalSub" class="fx-setting-sub">Belum tertaut</p>
+                </div>
+                <button type="button" id="unlinkGoogleBtn" class="fx-mini-btn danger hidden">Putuskan</button>
+            </div>
+
+            <form id="linkGoogleForm" class="mt-5" novalidate>
+                <div class="fx-field">
+                    <label for="googleEmail">Email Google:</label>
+                    <input type="email" id="googleEmail" class="fx-input" placeholder="nama@gmail.com" autocomplete="email">
+                </div>
+                <button type="submit" class="fx-btn-primary fx-btn-wide mt-4">Tautkan Google</button>
+            </form>
+
+            <p class="fx-hint mt-4">Tautan disimpan di perangkat ini dan belum diverifikasi oleh Google. Belum ada fitur masuk dengan Google.</p>
+            <button type="button" class="fx-modal-close" data-close>Tutup</button>
+        </div>
+    </div>
+
+    <!-- Modal Mata Uang -->
+    <div id="currencyModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="currencyTitle">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-fade-in">
+            <h2 id="currencyTitle" class="text-xl font-bold mb-1">Mata Uang</h2>
+            <p class="text-dark-slate/70 text-sm mb-6">Mata uang utama untuk semua nominal di aplikasi.</p>
+
+            <ul class="fx-opt-list">
+                <li class="fx-opt selected">
+                    <div><p class="fx-setting-title">IDR (Rp)</p><p class="fx-setting-sub">Rupiah Indonesia</p></div>
+                    <span class="fx-status-pill on">Dipakai</span>
+                </li>
+                <li class="fx-opt disabled"><div><p class="fx-setting-title">USD ($)</p><p class="fx-setting-sub">Dolar Amerika</p></div><span class="fx-status-pill off">Segera hadir</span></li>
+                <li class="fx-opt disabled"><div><p class="fx-setting-title">EUR (&euro;)</p><p class="fx-setting-sub">Euro</p></div><span class="fx-status-pill off">Segera hadir</span></li>
+                <li class="fx-opt disabled"><div><p class="fx-setting-title">MYR (RM)</p><p class="fx-setting-sub">Ringgit Malaysia</p></div><span class="fx-status-pill off">Segera hadir</span></li>
+            </ul>
+
+            <p class="fx-hint mt-4">Contoh tampilan: <b>Rp 1.500.000</b></p>
+            <button type="button" class="fx-modal-close" data-close>Tutup</button>
+        </div>
+    </div>
+
+    <!-- Modal Keamanan & Privasi -->
+    <div id="securityModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="securityTitle">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-fade-in max-h-[90vh] overflow-y-auto">
+            <h2 id="securityTitle" class="text-xl font-bold mb-1">Keamanan &amp; Privasi</h2>
+            <p class="text-dark-slate/70 text-sm mb-4">Kelola kata sandi dan data pribadimu.</p>
+
+            <div class="fx-note-box">
+                <b>Datamu aman di perangkat ini.</b>
+                Profil, simulasi, dan pengaturan disimpan di browser dan tidak dikirim ke server.
+            </div>
+
+            <button type="button" id="secPassword" class="fx-setting fx-setting-btn">
+                <div><p class="fx-setting-title">Ubah kata sandi</p><p class="fx-setting-sub">Perbarui kata sandi akunmu</p></div>
+                <svg class="ico fx-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" id="secExport" class="fx-setting fx-setting-btn">
+                <div><p class="fx-setting-title">Unduh data saya</p><p class="fx-setting-sub">Salinan profil, simulasi, dan pengaturan (JSON)</p></div>
+                <svg class="ico fx-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" id="secClearSim" class="fx-setting fx-setting-btn fx-setting-danger">
+                <div><p class="fx-setting-title">Hapus data simulasi</p><p class="fx-setting-sub">Mulai dari awal. Akun dan profilmu tetap ada.</p></div>
+                <svg class="ico fx-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" id="secDelete" class="fx-setting fx-setting-btn fx-setting-danger">
+                <div><p class="fx-setting-title">Hapus akun</p><p class="fx-setting-sub">Hapus akun dan semua datanya dari perangkat ini.</p></div>
+                <svg class="ico fx-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <button type="button" class="fx-modal-close" data-close>Tutup</button>
+        </div>
+    </div>
+
+    <!-- Modal Hapus Akun -->
+    <div id="deleteModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+        <form id="deleteForm" class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-fade-in" novalidate>
+            <h2 id="deleteTitle" class="text-xl font-bold mb-1 text-danger-red">Hapus Akun?</h2>
+            <p class="text-dark-slate/70 text-sm mb-5">Akun, profil, simulasi, dan pengaturan di perangkat ini akan dihapus permanen dan tidak bisa dikembalikan.</p>
+            <div class="fx-field">
+                <label for="deletePw">Masukkan kata sandi untuk konfirmasi:</label>
+                <input type="password" id="deletePw" class="fx-input" autocomplete="current-password">
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="button" class="flex-1 bg-white border border-border-gray hover:bg-gray-50 text-dark-slate font-semibold py-3 rounded-xl transition" data-close>Batal</button>
+                <button type="submit" class="flex-1 bg-danger-red hover:bg-red-600 text-white font-semibold py-3 rounded-xl transition">Hapus Akun</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal ubah kata sandi -->
+    <div id="passwordModal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+        <form id="passwordForm" class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-fade-in" novalidate>
+            <h2 id="pwTitle" class="text-xl font-bold mb-1">Ubah Kata Sandi</h2>
+            <p class="text-dark-slate/70 text-sm mb-6">Gunakan kata sandi minimal 6 karakter.</p>
+
+            <div class="space-y-4">
+                <div class="fx-field">
+                    <label for="pwCurrent">Kata sandi saat ini:</label>
+                    <input type="password" id="pwCurrent" class="fx-input" autocomplete="current-password">
+                </div>
+                <div class="fx-field">
+                    <label for="pwNew">Kata sandi baru:</label>
+                    <input type="password" id="pwNew" class="fx-input" autocomplete="new-password">
+                </div>
+                <div class="fx-field">
+                    <label for="pwConfirm">Konfirmasi kata sandi baru:</label>
+                    <input type="password" id="pwConfirm" class="fx-input" autocomplete="new-password">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" id="pwCancel" class="flex-1 bg-white border border-border-gray hover:bg-gray-50 text-dark-slate font-semibold py-3 rounded-xl transition">Batal</button>
+                    <button type="submit" class="flex-1 fx-btn-primary py-3 rounded-xl">Simpan</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script type="module">
+        import { Layout } from '../js/ui/layout.js';
+        import { Profile } from '../js/logic/profile.js';
+        import { ProfileEdit } from '../js/ui/profile-edit.js';
+        Layout.render();
+        Profile.init();
+        ProfileEdit.init();
+    </script>
+</body>
+</html>
